@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape from Santa's Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d1a36; --night2:#173061; --card:#fffaf1; --ink:#2b2236; --muted:#6c6478;
+  --red:#c8323c; --red-d:#9c1f28; --green:#1e7a4c; --green-d:#145a37; --gold:#f2b632; --gold-d:#c98d0c;
+  --line:#eadfcd; --soft:#f6eddd; --blue:#3d7cc9;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); font-size:18px;
+  background:radial-gradient(1200px 700px at 50% -10%, #2a4a8a 0%, var(--night2) 40%, var(--night) 100%) fixed;
+}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:.2px}
+button{font:inherit;cursor:pointer}
+#snow,#confetti{position:fixed;inset:0;pointer-events:none}
+#snow{z-index:0} #confetti{z-index:50}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px 16px 48px}
+
+/* header */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;color:#fff;padding:6px 2px 14px}
+.brand{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;margin-right:auto;display:flex;align-items:center;gap:8px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px;color:#fff}
+.chip.late{background:var(--red);border-color:var(--red)}
+.chip button{background:none;border:0;color:#fff;padding:0;font-weight:800}
+.iconbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+.iconbtn:hover{background:rgba(255,255,255,.22)}
+
+/* cards */
+.card{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 14px 40px rgba(0,0,0,.35);position:relative}
+.card.ribbon::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:22px 22px 0 0;
+  background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px)}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:18px;background:var(--soft);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.btn.go{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn.gold{background:var(--gold);color:#3a2600;box-shadow:0 4px 0 var(--gold-d)}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--muted);font-size:16px;padding:9px 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+input[type=text],input.num,select{font:inherit;font-weight:800;border:3px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* start */
+.hero{text-align:center;padding:34px 26px}
+.hero h1{font-size:44px;margin:6px 0 6px;color:var(--red)}
+.hero .big{font-size:64px;line-height:1}
+.hero p{max-width:620px;margin:10px auto;line-height:1.5}
+.setup{display:grid;gap:14px;max-width:520px;margin:22px auto 6px;text-align:left}
+.setup label{font-weight:800;display:grid;gap:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:3px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800}
+.seg button[aria-pressed=true]{border-color:var(--green);background:#e8f5ee;color:var(--green-d)}
+details.teach{max-width:620px;margin:22px auto 0;text-align:left;background:var(--soft);border-radius:14px;padding:12px 16px}
+details.teach summary{font-weight:800;cursor:pointer}
+details.teach li{margin:4px 0;line-height:1.4}
+
+/* map */
+.mapintro{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.mapintro h2{margin:0;font-size:28px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.door{border:0;text-align:left;background:linear-gradient(180deg,#fff 0%,#fff6e6 100%);border-radius:18px;padding:16px;box-shadow:0 6px 0 #e3d3b8;position:relative;min-height:150px;display:flex;flex-direction:column;gap:4px;transition:transform .12s}
+.door:hover{transform:translateY(-3px)}
+.door .ic{font-size:40px;line-height:1}
+.door .nm{font-family:Fredoka,sans-serif;font-weight:600;font-size:20px}
+.door .tp{font-size:15px;color:var(--muted);flex:1}
+.door .st{font-weight:800;font-size:15px;color:var(--red)}
+.door.done{background:linear-gradient(180deg,#eefaf3 0%,#d9f1e4 100%);box-shadow:0 6px 0 #b4dcc6}
+.door.done .st{color:var(--green-d)}
+.door .num{position:absolute;top:12px;right:14px;background:var(--red);color:#fff;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.door.done .num{background:var(--green)}
+.door.hangar{grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;min-height:110px;background:linear-gradient(90deg,#fff4d6,#ffe7a8);box-shadow:0 6px 0 #e5c46b}
+.door.hangar .ic{font-size:54px}
+.door.locked{filter:grayscale(.6);opacity:.85;cursor:not-allowed}
+.notebook{margin-top:18px;background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.notebook h3{margin:0 0 10px;font-size:20px}
+.nb{display:flex;gap:10px;flex-wrap:wrap}
+.nb .slot{background:#fff;border:3px dashed var(--line);border-radius:14px;padding:8px 10px;min-width:74px;text-align:center;display:grid;gap:4px}
+.nb .slot .i{font-size:26px;line-height:1.2}
+.nb .slot .d{font-family:Fredoka,sans-serif;font-size:28px;font-weight:700;color:var(--muted);line-height:1.1}
+.nb .slot.got{border-style:solid;border-color:var(--gold);background:#fff9e8}
+.nb .slot.got .d{color:var(--red)}
+
+/* room */
+.roomhead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.roomhead .ic{font-size:54px;line-height:1}
+.roomhead h2{margin:0;font-size:30px}
+.roomhead .tp{color:var(--muted);font-weight:800}
+.story{background:var(--soft);border-radius:14px;padding:12px 16px;line-height:1.5;margin:12px 0 16px}
+.lights{display:flex;gap:10px;margin:4px 0 14px;align-items:center;font-weight:800;color:var(--muted);font-size:15px}
+.bulb{width:26px;height:34px;border-radius:50% 50% 45% 45%;background:#d8d0c4;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.bulb::before{content:"";position:absolute;top:-7px;left:8px;width:10px;height:9px;background:#7b7b7b;border-radius:3px}
+.bulb.on:nth-child(4n+1){background:var(--red);box-shadow:0 0 14px var(--red)}
+.bulb.on:nth-child(4n+2){background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.bulb.on:nth-child(4n+3){background:#36b36f;box-shadow:0 0 14px #36b36f}
+.bulb.on:nth-child(4n+4){background:#4f9ae8;box-shadow:0 0 14px #4f9ae8}
+.puzzle{border:3px solid var(--line);border-radius:18px;padding:20px;background:#fff}
+.puzzle.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pz-label{font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-size:14px}
+.prompt{font-size:22px;line-height:1.45;margin:6px 0 14px}
+.visual{margin:6px 0 18px;overflow-x:auto}
+.numrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.numrow input{font-size:26px;width:220px;max-width:100%}
+.feedback{min-height:32px;font-weight:800;margin-top:12px;font-size:19px}
+.feedback.good{color:var(--green)} .feedback.bad{color:var(--red)} .feedback.warn{color:var(--gold-d)}
+.pz-foot{margin-top:10px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.hint{background:#fff8dc;border:2px solid #f2d27a;border-radius:12px;padding:10px 14px;line-height:1.45;flex:1;min-width:240px}
+.mcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.opt{border:3px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;font-size:20px;font-weight:700;text-align:left;line-height:1.35}
+.opt:hover{border-color:var(--blue)}
+.opt.right{border-color:var(--green);background:#e8f5ee}
+.opt.nope{animation:shake .4s;border-color:var(--red)}
+.mcgrid.cmp{grid-template-columns:repeat(3,110px);justify-content:center}
+.mcgrid.cmp .opt{text-align:center;font-size:42px;font-family:Fredoka,sans-serif;padding:8px}
+.cmpshow{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;font-family:Fredoka,sans-serif;font-size:36px;font-weight:600;background:var(--soft);border-radius:16px;padding:18px}
+.cmpshow .circ{width:64px;height:64px;border-radius:50%;border:4px dashed var(--red);display:grid;place-items:center;color:var(--red)}
+.bignum{font-family:Fredoka,sans-serif;font-size:46px;font-weight:600;letter-spacing:2px;text-align:center;background:var(--soft);border-radius:16px;padding:14px}
+.bignum .hl{color:#fff;background:var(--red);border-radius:10px;padding:0 8px;box-shadow:0 0 0 4px #ffd0d4}
+.giftlist{display:grid;gap:8px;background:var(--soft);border-radius:16px;padding:14px 18px;font-size:20px;line-height:1.4}
+
+/* order */
+.slots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.slot{min-width:110px;height:58px;border:3px dashed var(--line);border-radius:14px;background:var(--soft);font-family:Fredoka,sans-serif;font-size:24px;font-weight:600}
+.slot.full{border-style:solid;border-color:var(--blue);background:#eaf2fc}
+.arrow{color:var(--muted);font-weight:800}
+.ends{display:flex;justify-content:space-between;max-width:560px;margin:0 auto 14px;color:var(--muted);font-weight:800;font-size:15px}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.tile{border:0;border-radius:14px;padding:12px 18px;background:var(--red);color:#fff;font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;box-shadow:0 4px 0 var(--red-d)}
+.tile:nth-child(even){background:var(--green);box-shadow:0 4px 0 var(--green-d)}
+.tile[disabled]{visibility:hidden}
+.digtiles{display:flex;gap:12px;justify-content:center;margin:4px 0 10px}
+.digtiles span{width:64px;height:72px;display:grid;place-items:center;background:var(--gold);color:#3a2600;font-family:Fredoka,sans-serif;font-size:38px;font-weight:700;border-radius:14px;box-shadow:0 4px 0 var(--gold-d)}
+
+/* base ten */
+.blocks{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;background:var(--soft);border-radius:16px;padding:14px;min-height:96px}
+.bgroup{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.bgroup.ones{display:grid;grid-template-columns:repeat(5,12px);gap:3px}
+.builder{display:grid;gap:10px;margin-bottom:14px}
+.brow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brow .lab{min-width:170px;font-weight:800}
+.ctr{display:flex;align-items:center;gap:8px}
+.ctr button{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);font-size:24px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.ctr span{min-width:36px;text-align:center;font-family:Fredoka,sans-serif;font-size:26px;font-weight:600}
+
+/* graphs */
+.pictograph{background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 16px;max-width:640px}
+.g-title{font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;text-align:center;margin-bottom:8px}
+.pg-row{display:flex;align-items:center;border-top:2px solid var(--line);padding:7px 0;gap:10px}
+.pg-cat{min-width:170px;font-weight:800}
+.pg-cat span{font-size:24px}
+.pg-pics{font-size:28px;line-height:1;display:flex;flex-wrap:wrap;gap:2px}
+.g{display:inline-block;width:1.15em;text-align:left}
+.g.half{width:.6em;overflow:hidden;white-space:nowrap}
+.pg-key{border-top:3px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:800;font-size:19px}
+.pg-key .g{font-size:26px}
+svg.bar{width:100%;max-width:600px;background:#fff;border:3px solid var(--line);border-radius:16px}
+svg .grid{stroke:#e3dccf;stroke-width:1.5}
+svg .ax{font:700 14px Nunito,sans-serif;fill:#4a4255}
+svg .g-t{font:600 19px Fredoka,sans-serif;fill:#2b2236}
+.facts{text-align:center}
+.fact{font-family:Fredoka,sans-serif;font-size:52px;font-weight:600;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+.fact input{font-size:44px;width:140px;text-align:center}
+.canes{font-size:26px;letter-spacing:4px}
+.canes .off{opacity:.2;filter:grayscale(1)}
+
+/* code tag */
+.tagwrap{text-align:center;padding:12px 0}
+.tag{display:inline-block;background:#fff6dc;border:4px solid var(--gold);border-radius:20px 20px 20px 60px;padding:20px 38px;transform:rotate(-3deg);box-shadow:0 10px 0 rgba(0,0,0,.08);margin:14px 0}
+.tag .lbl{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:14px}
+.tag .dig{font-family:Fredoka,sans-serif;font-size:92px;font-weight:700;color:var(--red);line-height:1}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+
+/* final lock */
+.lock{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.lock .cell{display:grid;gap:6px;justify-items:center}
+.lock .cell .i{font-size:34px}
+.lock input{width:62px;height:76px;text-align:center;font-family:Fredoka,sans-serif;font-size:42px;font-weight:700;border:4px solid var(--gold);border-radius:14px;background:#fffdf5}
+
+/* win */
+.win{text-align:center}
+.win h1{font-size:46px;color:var(--green);margin:8px 0}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.stat{background:var(--soft);border-radius:14px;padding:12px 18px;min-width:140px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+#cert{margin:22px auto 6px;max-width:720px;border:10px double var(--red);border-radius:16px;padding:30px;background:#fff;text-align:center}
+#cert h2{font-size:34px;margin:4px 0;color:var(--green-d)}
+#cert .team{font-family:Fredoka,sans-serif;font-size:36px;color:var(--red);margin:10px 0;border-bottom:3px solid var(--line);display:inline-block;padding:0 20px 4px}
+/* puzzle rooms */
+.grp{color:#fff;margin:18px 2px 10px;font-size:20px}
+.grp span{font-family:Nunito,sans-serif;font-weight:700;font-size:15px;opacity:.8}
+.door.puz{background:linear-gradient(180deg,#fff 0%,#f1ecff 100%);box-shadow:0 6px 0 #d3c8f0}
+.door.puz .num{background:#6b4fc2}
+.door.puz.done{background:linear-gradient(180deg,#eefaf3 0%,#d9f1e4 100%);box-shadow:0 6px 0 #b4dcc6}
+.door.puz.done .num{background:var(--green)}
+.nb .slot.wide{min-width:96px}
+.nb .slot.wide .d{font-size:20px;letter-spacing:1px}
+.cluebar{background:#f1ecff;border:2px solid #d3c8f0;border-radius:14px;padding:10px 14px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wtiles{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+.wtiles span{display:inline-grid;place-items:center;width:34px;height:38px;background:#fff;border:2px solid var(--line);border-radius:8px;font-family:Fredoka,sans-serif;font-size:22px;font-weight:700;color:var(--ink)}
+.wtiles span.got{border-color:#6b4fc2;color:#6b4fc2}
+.wtiles span.circ{border:3px solid var(--red);border-radius:50%;background:#ffecee;color:var(--red)}
+.clueshow{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--ink)}
+.metatiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.metatiles span{width:66px;height:76px;display:grid;place-items:center;background:#6b4fc2;color:#fff;font-family:Fredoka,sans-serif;font-size:40px;font-weight:700;border-radius:14px;box-shadow:0 4px 0 #4b3394}
+.metatiles span:nth-child(even){transform:rotate(4deg)} .metatiles span:nth-child(odd){transform:rotate(-4deg)}
+.lyric{background:#fffdf7;border:3px solid var(--line);border-radius:16px;padding:16px 20px;font-size:23px;line-height:1.6;font-style:italic}
+.lyric .src{font-style:normal;font-weight:800;font-size:16px;color:#6b4fc2;margin-bottom:4px}
+.lyric.scroll{background:linear-gradient(180deg,#fbf0d6,#f4e2b8);border-color:#d9bf85;font-style:normal;font-family:Georgia,serif}
+.lyric.scroll .src{color:#8a5a12;font-family:Nunito,sans-serif}
+.blank{display:inline-block;min-width:110px;border-bottom:4px solid var(--red);margin:0 6px;vertical-align:-4px;height:1em}
+.mcgrid.words{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.mcgrid.words .opt{text-align:center;font-size:22px}
+.keygrid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.keygrid div{display:grid;text-align:center;background:#fff;border:2px solid var(--line);border-radius:8px;padding:4px 5px;min-width:38px;font-weight:800;font-size:15px;color:var(--muted)}
+.keygrid b{font-family:Fredoka,sans-serif;font-size:21px;color:var(--ink)}
+.code-msg{font-family:Fredoka,sans-serif;font-size:34px;font-weight:600;letter-spacing:3px;text-align:center;background:#1d2b4f;color:#fff;border-radius:14px;padding:16px;margin-top:12px;word-break:break-word}
+input.wordin{text-transform:uppercase;letter-spacing:2px;font-size:26px;width:260px;max-width:100%}
+.tag .dig.wordtag{font-size:64px;letter-spacing:6px;padding:8px 0}
+.puzzle.chal{border-color:#f08a24;background:linear-gradient(180deg,#fff7ee,#fff)}
+.puzzle.chal .pz-label{color:#d4610a}
+.bulb.star{background:#f3c9a0}
+.bulb.star.on{background:#ff8a1f!important;box-shadow:0 0 16px #ff8a1f!important}
+#ans.jammed{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+.code-msg.small{font-size:22px;letter-spacing:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.code-msg.small span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;white-space:nowrap}
+.notice{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+.lockh{margin:18px 0 0;font-size:20px}
+.wlock{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0 6px}
+.wlock label{display:grid;gap:6px;font-weight:800;text-align:center}
+.wlock input{width:190px;text-align:center;border:4px solid #6b4fc2;background:#fbf9ff}
+.confirming{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+
+@media (max-width:600px){
+  body{font-size:17px}
+  .hero h1{font-size:34px}
+  .card{padding:18px}
+  .prompt{font-size:20px}
+  .pg-cat{min-width:92px;max-width:92px;font-size:14px}
+  .pg-cat span{display:block}
+  .pg-pics{font-size:17px;flex-wrap:nowrap}
+  .pictograph{padding:10px}
+  .fact{font-size:40px}
+  .bignum{font-size:38px}
+}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #cert,#cert *{visibility:visible}
+  #cert{position:absolute;left:0;right:0;top:20px;margin:0 auto}
+  #snow,#confetti{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="topbar" id="topbar" hidden>
+    <div class="brand">🎅 Escape from Santa's Workshop</div>
+    <span class="chip" id="teamChip"></span>
+    <span class="chip" id="timeChip">⏱ 0:00</span>
+    <span class="chip" id="hintChip">💡 0</span>
+    <button class="iconbtn" id="muteBtn" aria-label="Sound on or off">🔊</button>
+    <button class="iconbtn" id="mapBtn">🗺️ Workshop map</button>
+  </div>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const R = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'santaWorkshopEscape.v1';
+
+function fresh(){
+  return { team:'', fmt:'space', limit:0, extras:true, start:null, penalty:0, hints:0, done:[],
+    codes: Array.from({length:7}, () => R(1,9)), lockOrder: shuffle([0,1,2,3,4,5,6]),
+    finished:null, muted:false };
+}
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.codes ? s : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load() || fresh();
+
+const fmt = n => String(n); // numbers are written with no commas or spaces
+function parseNum(v){
+  const t = String(v).replace(/[\s,  ]/g,'');
+  return /^\d+$/.test(t) ? Number(t) : null;
+}
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n){
+  if (n === 0) return 'zero';
+  const p = [], th = Math.floor(n/1000), h = Math.floor(n%1000/100), r = n%100;
+  if (th) p.push(ONES[th] + ' thousand');
+  if (h) p.push(ONES[h] + ' hundred');
+  if (r) p.push(r < 20 ? ONES[r] : TENS[Math.floor(r/10)] + (r%10 ? '-' + ONES[r%10] : ''));
+  return p.join(' ');
+}
+const PV = [1000,100,10,1];
+const PLACE = ['thousands','hundreds','tens','ones'];
+const digitsOf = n => String(n).padStart(4,'0').split('').map(Number);
+const fromDigits = d => d[0]*1000 + d[1]*100 + d[2]*10 + d[3];
+const expTerms = n => digitsOf(n).map((d,i) => d*PV[i]).filter(v => v > 0);
+const expanded = (n, terms) => (terms || expTerms(n)).map(fmt).join(' + ');
+function num4(zeroAt=[]){ // 4-digit number; listed positions are 0, the rest 1–9
+  const d = [R(1,9),R(1,9),R(1,9),R(1,9)];
+  zeroAt.forEach(i => { if (i>0) d[i]=0; });
+  return fromDigits(d);
+}
+function swapDigits(n){
+  const d = digitsOf(n);
+  for (let k=0;k<40;k++){
+    const i = R(0,3), j = R(0,3);
+    if (i===j || d[i]===d[j]) continue;
+    if ((i===0 && d[j]===0) || (j===0 && d[i]===0)) continue;
+    const e = d.slice(); [e[i],e[j]]=[e[j],e[i]]; return fromDigits(e);
+  }
+  return n === 9999 ? n-1111 : n + 1000 > 9999 ? n - 1000 : n + 1000;
+}
+function mcOptions(correct, distractors, filler){
+  const seen = new Set([correct]); const out = [{html:correct, correct:true}];
+  for (const d of distractors){ if (out.length>=4) break; if (!seen.has(d)){ seen.add(d); out.push({html:d,correct:false}); } }
+  let guard = 0;
+  while (out.length < 4 && guard++ < 200){ const d = filler(); if (!seen.has(d)){ seen.add(d); out.push({html:d,correct:false}); } }
+  return shuffle(out);
+}
+function digitHTML(n, hl){
+  const ds = String(n).split('');
+  return ds.map((c,i) => {
+    return i===hl ? `<span class="hl">${c}</span>` : c;
+  }).join('');
+}
+
+/* ============ visuals ============ */
+function cubeSVG(){
+  const u=6, s=60, d=14, c='#f2b632', k='#b07d07';
+  let g = `<svg width="${s+d+4}" height="${s+d+4}" viewBox="0 0 ${s+d+4} ${s+d+4}" aria-hidden="true">`;
+  g += `<polygon points="2,${d+2} ${d+2},2 ${s+d+2},2 ${s+2},${d+2}" fill="#f8cf6a" stroke="${k}"/>`;
+  g += `<polygon points="${s+2},${d+2} ${s+d+2},2 ${s+d+2},${s+2} ${s+2},${s+d+2}" fill="#d99c16" stroke="${k}"/>`;
+  g += `<rect x="2" y="${d+2}" width="${s}" height="${s}" fill="${c}" stroke="${k}"/>`;
+  for (let i=1;i<10;i++){ g += `<line x1="${2+i*u}" y1="${d+2}" x2="${2+i*u}" y2="${d+2+s}" stroke="${k}" stroke-width=".6"/><line x1="2" y1="${d+2+i*u}" x2="${2+s}" y2="${d+2+i*u}" stroke="${k}" stroke-width=".6"/>`; }
+  return g + '</svg>';
+}
+function flatSVG(){
+  const u=6, s=60, k='#2d6aa8';
+  let g = `<svg width="${s+4}" height="${s+4}" viewBox="0 0 ${s+4} ${s+4}" aria-hidden="true"><rect x="2" y="2" width="${s}" height="${s}" fill="#7db8ea" stroke="${k}" stroke-width="1.5"/>`;
+  for (let i=1;i<10;i++){ g += `<line x1="${2+i*u}" y1="2" x2="${2+i*u}" y2="${2+s}" stroke="${k}" stroke-width=".6"/><line x1="2" y1="${2+i*u}" x2="${2+s}" y2="${2+i*u}" stroke="${k}" stroke-width=".6"/>`; }
+  return g + '</svg>';
+}
+function rodSVG(){
+  let g = `<svg width="10" height="64" viewBox="0 0 10 64" aria-hidden="true"><rect x="2" y="2" width="6" height="60" fill="#e96b6b" stroke="#a83434" stroke-width="1.2"/>`;
+  for (let i=1;i<10;i++) g += `<line x1="2" y1="${2+i*6}" x2="8" y2="${2+i*6}" stroke="#a83434" stroke-width=".6"/>`;
+  return g + '</svg>';
+}
+const unitSVG = () => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="#7cc47f" stroke="#3c8a40" stroke-width="1.2"/></svg>`;
+function blocksHTML(c){
+  const [th,h,t,o] = c, rep = (n,f) => Array.from({length:n}, f).join('');
+  const label = `Base-ten blocks: ${th} thousand cubes, ${h} hundred flats, ${t} ten rods, ${o} ones`;
+  if (!th && !h && !t && !o) return `<div class="blocks" aria-label="No blocks yet"><span class="muted">No blocks yet. Use the + buttons.</span></div>`;
+  return `<div class="blocks" role="img" aria-label="${label}">` +
+    (th ? `<div class="bgroup">${rep(th,cubeSVG)}</div>` : '') +
+    (h ? `<div class="bgroup">${rep(h,flatSVG)}</div>` : '') +
+    (t ? `<div class="bgroup">${rep(t,rodSVG)}</div>` : '') +
+    (o ? `<div class="bgroup ones">${rep(o,unitSVG)}</div>` : '') + `</div>`;
+}
+function numberLine(n, place){
+  const lo = Math.floor(n/place)*place, hi = lo + place, step = place/10;
+  const W=600, H=120, L=50, Rt=550, y=70, X = v => L + (v-lo)/(hi-lo)*(Rt-L);
+  let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:600px;background:#fff;border:3px solid var(--line);border-radius:16px" role="img" aria-label="Number line from ${lo} to ${hi}">`;
+  g += `<line x1="${L-20}" y1="${y}" x2="${Rt+20}" y2="${y}" stroke="#2b2236" stroke-width="3"/>`;
+  for (let k=0;k<=10;k++){
+    const v = lo + k*step, x = X(v), big = k===0||k===5||k===10;
+    g += `<line x1="${x}" y1="${y-(big?14:8)}" x2="${x}" y2="${y+(big?14:8)}" stroke="${k===5?'#c8323c':'#2b2236'}" stroke-width="${big?3:2}"/>`;
+    if (big) g += `<text x="${x}" y="${y+38}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="600" fill="${k===5?'#c8323c':'#2b2236'}">${fmt(v)}</text>`;
+  }
+  const nx = X(n);
+  g += `<circle cx="${nx}" cy="${y}" r="9" fill="#1e7a4c" stroke="#fff" stroke-width="3"/>`;
+  g += `<text x="${nx}" y="${y-22}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="#1e7a4c">${fmt(n)}</text>`;
+  return g + '</svg>';
+}
+function pictographHTML(data, key, title){
+  return `<div class="pictograph"><div class="g-title">${title}</div>` +
+    data.map(d => `<div class="pg-row"><div class="pg-cat"><span>${d.i}</span> ${d.n}</div><div class="pg-pics" aria-label="${d.icons}${d.half?' and a half':''} gifts">${'<span class="g">🎁</span>'.repeat(d.icons)}${d.half?'<span class="g half">🎁</span>':''}</div></div>`).join('') +
+    `<div class="pg-key">Key: <span class="g">🎁</span> = ${key} toys</div></div>`;
+}
+function barSVG(data, sc, title){
+  const W=600, H=340, L=64, B=70, T=44, Rm=16, ph=H-T-B, pw=W-L-Rm;
+  const maxV = Math.max(...data.map(d=>d.value)), ticks = Math.ceil(maxV/sc) + 1, top = ticks*sc;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="bar" role="img" aria-label="Bar graph: ${title}"><text x="${W/2}" y="28" class="g-t" text-anchor="middle">${title}</text>`;
+  for (let k=0;k<=ticks;k++){ const v=k*sc, y=T+ph-(v/top)*ph; s += `<line x1="${L}" x2="${W-Rm}" y1="${y}" y2="${y}" class="grid"/><text x="${L-8}" y="${y+5}" text-anchor="end" class="ax">${v}</text>`; }
+  const bw = pw/data.length;
+  data.forEach((d,i) => {
+    const h=(d.value/top)*ph, x=L+i*bw+bw*.2, w=bw*.6, y=T+ph-h, cx=L+i*bw+bw/2;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${['#c8323c','#1e7a4c','#3d7cc9','#d99c16','#8a4fc2'][i%5]}" rx="3"/>`;
+    s += `<text x="${cx}" y="${T+ph+26}" text-anchor="middle" font-size="22">${d.i}</text><text x="${cx}" y="${T+ph+48}" text-anchor="middle" class="ax">${d.n}</text>`;
+  });
+  s += `<line x1="${L}" y1="${T-6}" x2="${L}" y2="${T+ph}" stroke="#2b2236" stroke-width="2.5"/><line x1="${L}" y1="${T+ph}" x2="${W-Rm}" y2="${T+ph}" stroke="#2b2236" stroke-width="2.5"/>`;
+  s += `<text transform="translate(18 ${T+ph/2}) rotate(-90)" text-anchor="middle" class="ax">Number of toys</text>`;
+  return s + '</svg>';
+}
+function arraySVG(r, c){
+  const sp=34, W=c*sp+16, H=r*sp+16, cols=['#c8323c','#1e7a4c','#d99c16','#3d7cc9'];
+  let g = `<svg viewBox="0 0 ${W} ${H}" style="width:${Math.min(W,520)}px;max-width:100%;background:#fff;border:3px solid var(--line);border-radius:16px" role="img" aria-label="An array of ornaments">`;
+  for (let i=0;i<r;i++) for (let j=0;j<c;j++){
+    const x=8+j*sp+sp/2, y=8+i*sp+sp/2, col=cols[i%4];
+    g += `<rect x="${x-3}" y="${y-14}" width="6" height="5" fill="#9a9a9a"/><circle cx="${x}" cy="${y+2}" r="11" fill="${col}"/><circle cx="${x-4}" cy="${y-2}" r="3" fill="#fff" opacity=".6"/>`;
+  }
+  return g + '</svg>';
+}
+
+/* ============ room generators ============ */
+function genForms(){
+  const P = [];
+  // 1. standard → expanded (MC)
+  const a = num4(), da = digitsOf(a);
+  P.push({ type:'mc', prompt:`A letter asks for <b>${fmt(a)}</b> candy canes. Which gift tag shows this number in <b>expanded form</b>?`,
+    options: mcOptions(expanded(a), [
+      expanded(swapDigits(a)),
+      [da[0]*100, da[1]*10, da[2], da[3]].filter(v=>v>0).map(fmt).join(' + '),
+      da.join(' + ')
+    ], () => expanded(num4())),
+    hint:'Expanded form shows the value of each digit. The first digit of a 4-digit number is in the thousands place, so its value ends in three zeros.' });
+  // 2. written → standard
+  const b = num4([pick([1,2])]);
+  P.push({ type:'num', prompt:`Another letter says: <i>“Please bring <b>${words(b)}</b> jingle bells.”</i><br>Write this number in <b>standard form</b>.`,
+    answer:b, hint:'Write a digit for every place: thousands, hundreds, tens, ones. If a place is not named, write a 0 there.' });
+  // 3. expanded (shuffled, missing place) → standard
+  const c = num4([pick([1,2,3])]);
+  const ct = shuffle(expTerms(c));
+  P.push({ type:'num', prompt:`This package label is scrambled: <b style="white-space:nowrap">${expanded(c, ct)}</b><br>What number is it in <b>standard form</b>?`,
+    answer:c, hint:'Sort the parts from biggest to smallest first. One place has no part at all — that place needs a 0.' });
+  // 4. standard → written (MC)
+  const d = Math.random() < .5 ? fromDigits([R(1,9),R(1,9),1,R(1,9)]) : num4();
+  const dd = digitsOf(d);
+  P.push({ type:'mc', prompt:`The sorting machine needs <b>${fmt(d)}</b> in <b>written form</b>. Which is correct?`,
+    options: mcOptions(words(d), [
+      words(swapDigits(d)),
+      words(fromDigits([dd[0],dd[1],dd[3],dd[2]])),
+      words(fromDigits([dd[1]||dd[0],dd[0],dd[2],dd[3]]))
+    ], () => words(num4())),
+    hint:'Read the thousands first, then the hundreds, then the last two digits together.' });
+  // 🔥 challenge: regrouped expanded form
+  const fth = R(2,8), fh = R(1,7), ft = R(11,19), fo = R(1,9);
+  const fv = fth*1000 + fh*100 + ft*10 + fo, fterms = shuffle([fth*1000, fh*100, ft*10, fo]);
+  P.push({ challenge:true, type:'num', prompt:`This sneaky gift tag uses a tricky expanded form: <b style="white-space:nowrap">${fterms.join(' + ')}</b><br>What number is it in <b>standard form</b>?`,
+    answer:fv, hint:`One part is bigger than it looks! ${ft*10} is ${Math.floor(ft/10)} hundred and ${ft%10} tens. Add the parts carefully.` });
+  return P;
+}
+function genBlocks(){
+  const P = [];
+  const c1 = [R(1,3),R(1,7),R(1,9),R(1,9)];
+  P.push({ type:'num', prompt:'Jingle the elf built a number with base-ten blocks. <b>What number is it?</b>', visual:blocksHTML(c1),
+    answer: fromDigits(c1), hint:'A big cube = 1000. A flat = 100. A rod = 10. A small cube = 1. Count each kind of block.' });
+  const c2 = pick([[R(1,4),0,R(1,9),R(1,9)],[R(1,4),R(1,7),0,R(1,9)],[R(1,4),R(1,7),R(1,9),0]]);
+  P.push({ type:'num', prompt:'Some blocks fell off the shelf! <b>What number do these blocks show?</b>', visual:blocksHTML(c2),
+    answer: fromDigits(c2), hint:'Count each kind of block. If a kind is missing, that place gets a 0.' });
+  const t = fromDigits([R(1,3),R(0,6),R(1,9),R(1,9)]);
+  P.push({ type:'build', prompt:`The toy machine needs <b>${fmt(t)}</b>. Build it with base-ten blocks, then try the lock.`,
+    answer:t, hint:'Look at each digit. The thousands digit tells you how many big cubes, the hundreds digit how many flats, and so on.' });
+  const c4 = Math.random()<.5 ? [R(1,3),R(1,5),R(11,15),R(0,9)] : [R(1,3),R(1,5),R(1,8),R(11,14)];
+  const v4 = c4[0]*1000 + c4[1]*100 + c4[2]*10 + c4[3];
+  P.push({ type:'num', prompt:`Tricky one! Jingle used <b>${c4[0]}</b> thousand cubes, <b>${c4[1]}</b> hundred flats, <b>${c4[2]}</b> ten rods and <b>${c4[3]}</b> ones. What number did Jingle build?`,
+    visual:blocksHTML(c4), answer:v4, hint:`10 of a block can be traded for 1 of the next bigger block. More than 9 of one kind? Trade 10 of them first.` });
+  // 🔥 challenge: build without thousand cubes
+  const bt = 1000 + R(1,8)*100 + R(1,9)*10 + R(1,9);
+  P.push({ challenge:true, type:'build', noThousands:true, prompt:`Uh-oh, the thousand cubes are all used up! Build <b>${bt}</b> using <b>no thousand cubes</b>.`,
+    answer:bt, hint:'1 thousand cube is worth the same as 10 hundred flats. How many flats do you need altogether?' });
+  return P;
+}
+function genDetective(){
+  const P = [];
+  const a = num4(), ia = R(0,3);
+  P.push({ type:'mc', prompt:'Detective Elf found a clue! <b>What place is the glowing digit in?</b>', visual:`<div class="bignum">${digitHTML(a, ia)}</div>`,
+    options: ['ones','tens','hundreds','thousands'].map(p => ({html:p[0].toUpperCase()+p.slice(1), correct: p===PLACE[ia]})),
+    hint:'Start at the right side. The places go ones, tens, hundreds, thousands.' });
+  const b = num4(), ib = R(0,2);
+  P.push({ type:'num', prompt:'<b>What is the value of the glowing digit?</b>', visual:`<div class="bignum">${digitHTML(b, ib)}</div>`,
+    answer: digitsOf(b)[ib]*PV[ib], hint:'Value = the digit × its place. A 6 in the hundreds place has a value of 600.' });
+  const dig = R(1,9), tp = R(0,3);
+  const opts = [0,1,2,3].map(pos => {
+    const d = [0,0,0,0].map((_,i) => { let x; do { x = i===0 ? R(1,9) : R(0,9); } while (x===dig); return x; });
+    d[pos] = dig; return { html: fmt(fromDigits(d)), correct: pos===tp };
+  });
+  P.push({ type:'mc', prompt:`Which mystery number has a <b>${dig}</b> in the <b>${PLACE[tp]}</b> place?`, options: shuffle(opts),
+    hint:`Find the ${dig} in each number, then name its place.` });
+  // riddle
+  let th, h, t, o, clues;
+  th = R(3,7); h = R(1,th-1); t = 0; o = th + h <= 9 ? th + h : R(1,9);
+  clues = [`My thousands digit is <b>${th}</b>.`, `My hundreds digit is <b>${th-h} less</b> than my thousands digit.`, `I have <b>0 tens</b>.`,
+    th + h <= 9 ? `My ones digit is the <b>sum</b> of my thousands digit and my hundreds digit.` : `The value of my ones digit is <b>${o}</b>.`];
+  P.push({ type:'num', prompt:'Solve the detective’s riddle. <b>What number am I?</b>', visual:`<div class="giftlist">${clues.map(c=>'🔎 '+c).join('<br>')}</div>`,
+    answer: fromDigits([th,h,t,o]), hint:'Draw four boxes: thousands, hundreds, tens, ones. Fill in one clue at a time.' });
+  // 🔥 challenge: four-clue riddle with a digit sum
+  const rth = R(2,6), rk = R(1, Math.min(3, 9-rth)), rh = rth + rk, rt = R(1,4), ro = 2*rt, rs = rth + rh + rt + ro;
+  P.push({ challenge:true, type:'num', prompt:'The detective’s hardest riddle! <b>What number am I?</b>',
+    visual:`<div class="giftlist">${[`I am between <b>${rth}000</b> and <b>${rth+1}000</b>.`, `My hundreds digit is <b>${rk} more</b> than my thousands digit.`,
+      `My ones digit is <b>double</b> my tens digit.`, `When you add all four of my digits, you get <b>${rs}</b>.`].map(c=>'🔎 '+c).join('<br>')}</div>`,
+    answer: fromDigits([rth,rh,rt,ro]), hint:'Fill in the thousands and hundreds digits first. Then try tens digits 1, 2, 3 and 4 (with double that in the ones place) until the digits add up correctly.' });
+  return P;
+}
+function genCompare(){
+  const P = [];
+  const sym = (x,y) => x<y ? '<' : x>y ? '>' : '=';
+  const cmpOpts = ans => ['<','>','='].map(s => ({html:s, correct:s===ans}));
+  const a = num4(), da = digitsOf(a), pos = R(1,2);
+  let db = da.slice(); do { db[pos] = R(0,9); } while (db[pos]===da[pos]);
+  const b = fromDigits(db);
+  P.push({ type:'mc', cls:'cmp', prompt:'Two sleighs are on the scale. <b>Choose the sign that makes this true.</b>',
+    visual:`<div class="cmpshow"><span>${fmt(a)}</span><span class="circ">?</span><span>${fmt(b)}</span></div>`,
+    options: cmpOpts(sym(a,b)), hint:'Compare from the left. The thousands are the same, so move right until two digits are different. The bigger digit means the bigger number.' });
+  const c = num4([pick([1,2,3])]);
+  let e = c; if (Math.random() > .4){ const dc = digitsOf(c), p = R(1,3); do { dc[p] = R(0,9); } while (dc[p]===digitsOf(c)[p]); e = fromDigits(dc); }
+  P.push({ type:'mc', cls:'cmp', prompt:'This scale mixes number forms! <b>Choose the sign that makes this true.</b>',
+    visual:`<div class="cmpshow" style="font-size:28px"><span>${expanded(c)}</span><span class="circ">?</span><span>${fmt(e)}</span></div>`,
+    options: cmpOpts(sym(c,e)), hint:'Change the expanded form into standard form first. Then compare digit by digit.' });
+  const base = R(2,8)*1000, hh = R(1,8)*100; let items;
+  do { items = shuffle([base+hh+R(0,99), base+hh+R(0,99), base+R(0,999), base+R(0,999)]); } while (new Set(items).size<4);
+  const up = Math.random() < .5;
+  P.push({ type:'order', prompt:`Load the sleighs in order from <b>${up?'least to greatest':'greatest to least'}</b>. Tap the numbers in order.`,
+    items, answer: items.slice().sort((x,y) => up ? x-y : y-x), ends: up ? ['Least','Greatest'] : ['Greatest','Least'],
+    hint:'All four numbers have the same thousands digit. Look at the hundreds, then the tens, then the ones.' });
+  let ds; do { ds = shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,4); } while (Math.random()<.6 && ds.includes(0));
+  const great = Math.random() < .5;
+  let ans;
+  if (great) ans = Number(ds.slice().sort((x,y)=>y-x).join(''));
+  else { const s = ds.slice().sort((x,y)=>x-y); if (s[0]===0){ const k = s.findIndex(x=>x>0); [s[0],s[k]]=[s[k],s[0]]; } ans = Number(s.join('')); }
+  P.push({ type:'num', prompt:`Use each digit tile once to make the <b>${great?'greatest':'least'}</b> 4-digit number you can.`,
+    visual:`<div class="digtiles">${ds.map(x=>`<span>${x}</span>`).join('')}</div>`, answer:ans,
+    hint: great ? 'Put the biggest digit in the thousands place, then the next biggest, and so on.' : 'Put the smallest digit first — but a 4-digit number cannot start with 0!' });
+  // 🔥 challenge: how many digits fit the box?
+  let md, mpos, mright, mgt, mcount;
+  do {
+    md = [R(2,8),R(0,9),R(0,9),R(0,9)]; mpos = R(1,2); mgt = Math.random() < .5;
+    const rd = md.slice(); rd[mpos] = R(2,7); for (let i=mpos+1;i<4;i++) rd[i] = R(0,9);
+    mright = fromDigits(rd);
+    mcount = [0,1,2,3,4,5,6,7,8,9].filter(d => { const x = md.slice(); x[mpos] = d; const v = fromDigits(x); return mgt ? v > mright : v < mright; }).length;
+  } while (mcount < 2 || mcount > 8);
+  const boxed = md.map((d,i) => i===mpos ? '<span class="circ" style="border-radius:10px;width:46px;height:56px">?</span>' : d).join('');
+  P.push({ challenge:true, type:'num', prompt:`A digit fell off this sleigh tag! <b>How many different digits (0–9) could go in the box</b> to make this true?`,
+    visual:`<div class="cmpshow"><span style="display:inline-flex;align-items:center;gap:2px">${boxed}</span><span>${mgt?'>':'<'}</span><span>${mright}</span></div>`,
+    answer:mcount, hint:'Try every digit from 0 to 9 in the box, one at a time. Count how many make the sentence true. Watch out when the box digit is the same as the digit above it!' });
+  return P;
+}
+function genRounding(){
+  const P = [];
+  const rnd = (n,p) => Math.floor((n + p/2)/p)*p;
+  let a; do { a = R(1000,9989); } while (a%10===0);
+  P.push({ type:'num', prompt:`Dasher flew <b>${fmt(a)}</b> km. Round this to the nearest <b>ten</b>.`, visual:numberLine(a,10), answer:rnd(a,10),
+    hint:'Which ten is the green dot closer to? If it sits right on the red middle mark, round up.' });
+  let b; do { b = R(1000,9899); } while (b%100===0);
+  P.push({ type:'num', prompt:`Prancer pulled <b>${fmt(b)}</b> presents. Round this to the nearest <b>hundred</b>.`, visual:numberLine(b,100), answer:rnd(b,100),
+    hint:'Look at the tens digit. 0–4 rounds down. 5–9 rounds up.' });
+  let c; do { c = R(1100,9400); } while (c%1000===0);
+  P.push({ type:'num', prompt:`Vixen counted <b>${fmt(c)}</b> snowflakes. Round this to the nearest <b>thousand</b>.`, answer:rnd(c,1000),
+    hint:'Look at the hundreds digit. 0–4 rounds down. 5–9 rounds up. The hundreds, tens and ones all become 0.' });
+  const pl = pick([100,1000]), target = pl===100 ? R(12,88)*100 : R(2,8)*1000, half = pl/2;
+  const good = target + pick([-1,1])*R(1, half-1);
+  const bads = [target + half, target - half - R(1, half-1), target + pl + R(1, half-1)];
+  const names = shuffle(['Dasher','Dancer','Comet','Cupid','Donner','Blitzen','Vixen','Prancer']);
+  P.push({ type:'mc', prompt:`Which reindeer’s number rounds to <b>${fmt(target)}</b> when rounded to the nearest <b>${pl===100?'hundred':'thousand'}</b>?`,
+    options: shuffle([good,...bads].map((v,i)=>({v, correct:i===0}))).map((o,i)=>({html:`🦌 ${names[i]}: ${fmt(o.v)}`, correct:o.correct})),
+    hint:`Round each number to the nearest ${pl===100?'hundred':'thousand'}, one at a time. Remember: a 5 rounds up!` });
+  // 🔥 challenge: greatest / least number that rounds to a target
+  const rp = pick([10,100,100]), rtg = rp===10 ? R(101,899)*10 : R(12,88)*100, big = Math.random() < .5;
+  P.push({ challenge:true, type:'num', prompt:`Blitzen is thinking of a whole number. It rounds to <b>${rtg}</b> when rounded to the nearest <b>${rp===10?'ten':'hundred'}</b>. What is the <b>${big?'greatest':'least'}</b> number Blitzen could be thinking of?`,
+    answer: big ? rtg + rp/2 - 1 : rtg - rp/2, hint:`Picture a number line around ${rtg}. Where is the halfway point on each side? Remember: a number exactly halfway rounds up.` });
+  return P;
+}
+const TOYS = [{i:'🧸',n:'Teddy bears'},{i:'🚂',n:'Trains'},{i:'🪁',n:'Kites'},{i:'🧩',n:'Puzzles'},{i:'🎨',n:'Paint sets'},
+  {i:'🛷',n:'Sleds'},{i:'⚽',n:'Soccer balls'},{i:'🪀',n:'Yo-yos'},{i:'🤖',n:'Robots'},{i:'🥁',n:'Drums'}];
+function genGraphs(){
+  const P = [];
+  const key = pick([2,5,10]), halfOK = key !== 5, toys = shuffle(TOYS), set1 = toys.slice(0,4), set2 = toys.slice(4,9);
+  let counts; do { counts = set1.map(() => R(2,8)); } while (new Set(counts).size < 4);
+  const hi = halfOK ? R(0,3) : -1;
+  const data = set1.map((t,i) => ({...t, icons:counts[i], half:i===hi, value:counts[i]*key + (i===hi ? key/2 : 0)}));
+  const pic = pictographHTML(data, key, 'Toys Made on Monday');
+  const q1 = halfOK ? data[hi] : pick(data);
+  P.push({ type:'num', prompt:`Look at the pictograph. How many <b>${q1.n.toLowerCase()}</b> did the elves make?`, visual:pic, answer:q1.value,
+    hint:`Check the key: each 🎁 means ${key} toys.${halfOK ? ` Half a 🎁 means ${key/2}.` : ''} Skip count by ${key}s.` });
+  let [x,y] = shuffle(data).slice(0,2); if (x.value < y.value) [x,y] = [y,x];
+  P.push({ type:'num', prompt:`How many more <b>${x.n.toLowerCase()}</b> than <b>${y.n.toLowerCase()}</b> did the elves make?`, visual:pic, answer:x.value-y.value,
+    hint:'Find how many of each toy using the key. Then subtract the smaller number from the bigger one.' });
+  const sc = pick([2,5,10]); let vals;
+  do { vals = set2.map(() => R(1,9)*sc); } while (new Set(vals).size < 5);
+  let mid = -1;
+  if (sc !== 5){ mid = R(0,4); do { vals[mid] = R(1,8)*sc + sc/2; } while (vals.filter(v=>v===vals[mid]).length > 1); }
+  const bars = set2.map((t,i) => ({...t, value:vals[i]}));
+  const bg = barSVG(bars, sc, 'Toys Made on Tuesday');
+  if (mid >= 0){
+    P.push({ type:'num', prompt:`Read the bar graph. How many <b>${bars[mid].n.toLowerCase()}</b> did the elves make?`, visual:bg, answer:bars[mid].value,
+      hint:`The scale counts by ${sc}s. This bar stops halfway between two lines. What number is halfway between them?` });
+  } else {
+    const [p,q] = shuffle(bars).slice(0,2);
+    P.push({ type:'num', prompt:`Read the bar graph. How many <b>${p.n.toLowerCase()}</b> and <b>${q.n.toLowerCase()}</b> did the elves make altogether?`, visual:bg, answer:p.value+q.value,
+      hint:`The scale counts by ${sc}s. Read each bar, then add.` });
+  }
+  const k2 = pick([2,5,10]), n2 = R(3,9), toy = pick(TOYS);
+  P.push({ type:'num', prompt:`The elves made <b>${k2*n2} ${toy.n.toLowerCase()}</b> ${toy.i}. Jingle is drawing a pictograph where <b>🎁 = ${k2} toys</b>. How many 🎁 should Jingle draw?`,
+    answer:n2, hint:`Each 🎁 stands for ${k2}. How many groups of ${k2} make ${k2*n2}? Skip count by ${k2}s.` });
+  // 🔥 challenge: two-step goal problem
+  const tot = data.reduce((s,d)=>s+d.value,0), goal = Math.ceil((tot + R(6,35))/10)*10;
+  P.push({ challenge:true, type:'num', prompt:`The elves’ goal for Monday was <b>${goal} toys</b>. Use the pictograph. <b>How many more toys</b> did they need to make to reach their goal?`,
+    visual:pic, answer:goal - tot, hint:'This takes two steps. Find how many of each toy and add them all together. Then find how far that total is from the goal.' });
+  return P;
+}
+function genFacts(){
+  const P = [], seen = new Set(), facts = [];
+  while (facts.length < 8){ const a = R(2,10), b = R(2,10), k = a+'x'+b; if (!seen.has(k)){ seen.add(k); facts.push([a,b]); } }
+  P.push({ type:'facts', prompt:'The candy cane machine is jammed! Answer <b>8 facts</b> to get it running.', items:facts,
+    hint:'Stuck? Use a fact you know. 7 × 8 is 7 × 4 doubled. 9 × 6 is 10 × 6 take away 6.' });
+  const r = R(3,7), c = R(4,9);
+  P.push({ type:'num', prompt:'Mrs. Claus hung ornaments in an array. <b>How many ornaments are there?</b>', visual:arraySVG(r,c), answer:r*c,
+    hint:'Count the rows. Count how many are in one row. Multiply rows × how many in each row.' });
+  const a = R(3,9), b = R(3,9), first = Math.random() < .5;
+  P.push({ type:'num', prompt:`A tag fell off the machine. <b>What number is missing?</b>`,
+    visual:`<div class="cmpshow">${first?'<span class="circ">?</span>':`<span>${a}</span>`}<span>×</span>${first?`<span>${b}</span>`:'<span class="circ">?</span>'}<span>=</span><span>${a*b}</span></div>`,
+    answer: first ? a : b, hint:`Think: what number times ${first?b:a} equals ${a*b}? You can skip count by ${first?b:a}s.` });
+  const m = R(3,9), n = R(4,9);
+  const story = pick([
+    `Each sleigh carries <b>${m}</b> sacks of toys. How many sacks are on <b>${n}</b> sleighs?`,
+    `Mrs. Claus bakes <b>${n}</b> trays of cookies. Each tray has <b>${m}</b> cookies. How many cookies did she bake?`,
+    `There are <b>${n}</b> reindeer. Each reindeer eats <b>${m}</b> carrots. How many carrots do they eat?`,
+    `The elves wrap <b>${m}</b> gifts in each box. They fill <b>${n}</b> boxes. How many gifts did they wrap?`]);
+  P.push({ type:'num', prompt:story, answer:m*n, hint:'Equal groups means multiply: number of groups × how many in each group.' });
+  // 🔥 challenge: two-step word problem
+  const a1 = R(4,9), b1 = R(4,9), c1 = R(3,15), a2 = R(3,8), b2 = R(3,9);
+  const ch = pick([
+    () => ({q:`Santa has <b>${a1}</b> sacks with <b>${b1}</b> gifts in each sack. He drops <b>${Math.min(c1, a1*b1-1)}</b> gifts in the snow. How many gifts are still in the sacks?`, a:a1*b1 - Math.min(c1, a1*b1-1)}),
+    () => ({q:`The elves fill <b>${a1}</b> boxes with <b>${b1}</b> ornaments each. Then they find <b>${c1}</b> more ornaments. How many ornaments are there now?`, a:a1*b1 + c1}),
+    () => { let p1 = [a1,b1], p2 = [a2,b2]; if (a1*b1 === a2*b2) p2 = [a2, b2===9 ? 8 : b2+1];
+      const [hi, lo] = p1[0]*p1[1] > p2[0]*p2[1] ? [p1,p2] : [p2,p1];
+      return {q:`Dasher pulled the sleigh <b>${hi[0]}</b> laps of <b>${hi[1]}</b> km. Comet pulled it <b>${lo[0]}</b> laps of <b>${lo[1]}</b> km. How many more km did Dasher go than Comet?`, a:hi[0]*hi[1] - lo[0]*lo[1]}; },
+    () => ({q:`Mrs. Claus bakes <b>${a1}</b> trays of <b>${b1}</b> cookies and <b>${a2}</b> trays of <b>${b2}</b> cookies. How many cookies did she bake altogether?`, a:a1*b1 + a2*b2})
+  ])();
+  P.push({ challenge:true, type:'num', prompt:ch.q, answer:ch.a, hint:'This takes two steps. Do the multiplying first. Then add or subtract.' });
+  return P;
+}
+
+/* ---------- word-puzzle rooms (codes, carols, verses) ---------- */
+const META = {
+  cipher:[['STAR','It shone over Bethlehem.'],['GIFT','You unwrap it on Christmas morning.'],['SNOW','It falls from winter clouds.'],['NOEL','An old word for Christmas.'],['BELL','It rings and jingles.'],['TREE','You decorate it with ornaments.'],['WISH','You might write one in a letter to Santa.']],
+  carol:[['SING','It is what a choir does.'],['STAR','It shone over Bethlehem.'],['NOEL','An old word for Christmas, from a carol title.'],['BELL','It rings and jingles.'],['SNOW','It falls from winter clouds.'],['KING','The wise men came looking for a newborn one.']],
+  verse:[['HOPE','A happy feeling that good things are coming.'],['LOVE','John 3:16 uses a form of this word.'],['GIFT','The wise men brought these to Jesus.'],['STAR','The wise men followed it.']]
+};
+const CIPHER_WORDS = {A:['ANGEL','ADVENT'],B:['BELLS','BOOTS','BAKING'],C:['CANDLE','COCOA','CAROL'],D:['DONKEY','DECEMBER'],E:['ELVES','EAST'],F:['FROST','FEAST'],
+  G:['GIFT','GLOVES','GOLD'],H:['HOLLY','HAY'],I:['ICICLE','IGLOO'],J:['JOY','JOLLY'],K:['KING'],L:['LIGHTS','LAMB','LANTERN'],M:['MANGER','MITTENS'],N:['NORTH','NIGHT'],
+  O:['ORNAMENT','OWL'],P:['PRESENT','PEACE'],R:['REINDEER','RIBBON'],S:['SNOWMAN','SLEIGH','STOCKING'],T:['TINSEL','TOYS','TREE'],W:['WREATH','WINTER','WISH'],Y:['YULE']};
+const CAROLS = [ // [song, before, missing word, after] — all public-domain carols
+  ['Silent Night','Silent night, holy ','night',''],['Silent Night','All is calm, all is ','bright',''],['Silent Night','Sleep in heavenly ','peace',''],
+  ['Jingle Bells','Dashing through the ','snow',''],['Jingle Bells','In a one-horse open ','sleigh',''],['Jingle Bells','O’er the fields we go, laughing all the ','way',''],
+  ['Joy to the World','Joy to the world, the Lord is ','come','!'],['Joy to the World','Let earth receive her ','King','!'],['Joy to the World','And heaven and nature ','sing',''],
+  ['Deck the Halls','Deck the halls with boughs of ','holly',''],['Deck the Halls','’Tis the season to be ','jolly',''],
+  ['We Wish You a Merry Christmas','We wish you a merry Christmas and a happy new ','year',''],
+  ['Away in a Manger','Away in a manger, no crib for a ','bed',''],['Away in a Manger','The little Lord Jesus laid down His sweet ','head',''],
+  ['Hark! The Herald Angels Sing','Hark! the herald angels sing, “Glory to the newborn ','King','!”'],
+  ['O Come, All Ye Faithful','O come, let us ','adore',' Him'],
+  ['O Little Town of Bethlehem','O little town of ','Bethlehem',', how still we see thee lie'],
+  ['Go Tell It on the Mountain','Go, tell it on the mountain, that Jesus Christ is ','born',''],
+  ['We Three Kings','We three kings of Orient ','are',''],['We Three Kings','Star of wonder, star of ','night',''],
+  ['Angels We Have Heard on High','Angels we have heard on ','high',''],
+  ['O Christmas Tree','O Christmas tree, O Christmas tree, how lovely are thy ','branches','!'],
+  ['The First Noel','Noel, Noel, Noel, Noel, born is the King of ','Israel','']
+];
+const VERSES = [ // [reference, before, missing word, after] — NIV
+  ['Luke 2:8','And there were ','shepherds',' living out in the fields nearby, keeping watch over their flocks at night.'],
+  ['Luke 2:10','“Do not be ','afraid','. I bring you good news that will cause great joy for all the people.”'],
+  ['Luke 2:10','“Do not be afraid. I bring you good news that will cause great ','joy',' for all the people.”'],
+  ['Luke 2:11','“Today in the town of David a ','Savior',' has been born to you; he is the Messiah, the Lord.”'],
+  ['Luke 2:14','“Glory to God in the ','highest',' heaven, and on earth peace to those on whom his favor rests.”'],
+  ['Luke 2:7','…She wrapped him in cloths and placed him in a manger, because there was no guest ','room',' available for them.'],
+  ['Matthew 2:1','…Magi from the ','east',' came to Jerusalem…'],
+  ['Matthew 2:2','“Where is the one who has been born king of the Jews? We saw his ','star',' when it rose and have come to worship him.”'],
+  ['Matthew 2:11','…presented him with gifts of gold, frankincense and ','myrrh','.'],
+  ['Matthew 1:21','“She will give birth to a son, and you are to give him the name ','Jesus',', because he will save his people from their sins.”'],
+  ['Matthew 1:23','“…they will call him Immanuel” (which means “God with ','us','”).'],
+  ['Isaiah 9:6','…Mighty God, Everlasting Father, Prince of ','Peace','.'],
+  ['John 3:16','For God so ','loved',' the world that he gave his one and only Son…']
+];
+const NIV_NOTICE = 'Scripture quotations taken from The Holy Bible, New International Version® NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.™ Used by permission. All rights reserved worldwide.';
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const norm = s => String(s).toUpperCase().replace(/[^A-Z]/g,'');
+const freshMetas = list => { const have = WORDROOMS.map(i=>S.codes[i]).filter(Boolean); const f = list.filter(m=>!have.includes(m[0])); return f.length ? f : list; };
+function scrambleOrder(meta){ let o, t=0; do { o = shuffle([...meta].map((_,i)=>i)); } while (o.map(i=>meta[i]).join('')===meta && ++t<30); return o; }
+function assignLetters(meta, bank){ // pick a different line for each letter; returns [{line, idx}]
+  const out = [], usedSong = new Set(), usedWord = new Set();
+  const bt = k => {
+    if (k === meta.length) return true;
+    const L = meta[k];
+    for (const line of shuffle(bank)){
+      const w = line[2].toUpperCase();
+      if (usedSong.has(line[0]) || usedWord.has(w) || !w.includes(L)) continue;
+      usedSong.add(line[0]); usedWord.add(w); out.push({line, idx:w.indexOf(L)});
+      if (bt(k+1)) return true;
+      usedSong.delete(line[0]); usedWord.delete(w); out.pop();
+    }
+    return false;
+  };
+  return bt(0) ? out : null;
+}
+function wordBank(answer, bank){
+  const others = shuffle([...new Set(bank.map(l=>l[2]))].filter(w => w.toLowerCase() !== answer.toLowerCase())).slice(0,3);
+  return shuffle([answer, ...others]).map(w => ({html:w, correct:w===answer}));
+}
+const metaPuzzle = (meta, hint) => ({ type:'word', isMeta:true, answer:meta,
+  prompt:'Final lock! <b>Unscramble your clue letters</b> to spell the secret password.', hint:'Password hint: ' + hint });
+const keyGrid = pairs => `<div class="keygrid">${pairs.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
+const codeMsg = s => `<div class="code-msg">${s}</div>`;
+const EMOJI = ['🎄','⭐','🔔','🎁','❄️','🦌','🕯️','🧦','🍪','⛄','🎅','🍬','🧤','🛷','🎀','👼'];
+function cipherPuzzle(word, type){
+  const base = { type:'word', answer:word, clue:{word, idx:0} };
+  if (type === 'num') return {...base, prompt:'🔢 <b>Number Code.</b> Each number stands for a letter. Break the code!',
+    visual: keyGrid([...ABC].map((c,i)=>[c,i+1])) + codeMsg([...word].map(c=>ABC.indexOf(c)+1).join(' – ')),
+    hint:'Find each number in the key and write the letter above it. A = 1, B = 2, C = 3…' };
+  if (type === 'shift') return {...base, prompt:'🦌 <b>Rudolph’s Shift Code.</b> Every letter was moved <b>one step forward</b> in the alphabet. Move each letter one step back!',
+    visual: keyGrid([...ABC].map((c,i)=>[ABC[(i+1)%26], c])) + codeMsg([...word].map(c=>ABC[(ABC.indexOf(c)+1)%26]).join(' ')),
+    hint:'In the key, the top letter is the code and the bottom letter is the real letter. B means A, C means B…' };
+  if (type === 'symbol'){
+    const letters = [...new Set(word)], decoys = shuffle([...ABC].filter(c=>!letters.includes(c))).slice(0, Math.max(3, 10-letters.length));
+    const all = [...letters, ...decoys].sort(), em = shuffle(EMOJI), map = {};
+    all.forEach((c,i) => map[c] = em[i]);
+    return {...base, prompt:'🎄 <b>Picture Code.</b> Each picture stands for one letter. Use the key to break the code!',
+      visual: keyGrid(all.map(c=>[map[c], c])) + codeMsg([...word].map(c=>map[c]).join(' ')),
+      hint:'Find each picture in the key. The letter under it is the real letter.' };
+  }
+  const expr = n => {
+    if (n <= 3) return `${n*4} − ${n*3}`;
+    const pairs = []; for (let a=2;a<=9;a++) for (let b=2;b<=9;b++) if (a*b===n) pairs.push(`${a} × ${b}`);
+    if (pairs.length) return pick(pairs);
+    for (let c=1;c<=4;c++) for (let a=2;a<=9;a++) for (let b=2;b<=9;b++) if (a*b===n-c) return `${a} × ${b} + ${c}`;
+    return String(n);
+  };
+  return {...base, prompt:'🧮 <b>Math Code.</b> Solve each fact to get a number. Then use the number key (A = 1, B = 2 …) to find each letter.',
+    visual: keyGrid([...ABC].map((c,i)=>[c,i+1])) + `<div class="code-msg small">${[...word].map(c=>`<span>${expr(ABC.indexOf(c)+1)}</span>`).join('')}</div>`,
+    hint:'Solve one fact at a time and write the answer down. Then find that number in the key.' };
+}
+function genCipher(){
+  const [meta, mh] = pick(freshMetas(META.cipher)), used = new Set();
+  const words = [...meta].map(L => { const o = CIPHER_WORDS[L].filter(w=>!used.has(w)); const w = pick(o.length ? o : CIPHER_WORDS[L]); used.add(w); return w; });
+  const types = shuffle(['num','shift','symbol','math']);
+  const P = scrambleOrder(meta).map((k,j) => cipherPuzzle(words[k], types[j]));
+  P.push(metaPuzzle(meta, mh)); P.meta = meta; return P;
+}
+function genLineRoom(metas, bank, make){
+  let meta, mh, asg;
+  do { [meta, mh] = pick(freshMetas(metas)); asg = assignLetters(meta, bank); } while (!asg);
+  const P = scrambleOrder(meta).map(k => make(asg[k]));
+  P.push(metaPuzzle(meta, mh)); P.meta = meta; return P;
+}
+const genCarols = () => genLineRoom(META.carol, CAROLS, ({line, idx}) => ({ type:'mc', cls:'words',
+  prompt:'Sing it in your head! <b>Which word is missing?</b>',
+  visual:`<div class="lyric"><div class="src">🎵 ${line[0]}</div>“${line[1]}<span class="blank"></span>${line[3]}”</div>`,
+  options: wordBank(line[2], CAROLS), clue:{word:line[2], idx}, hint:`Try singing the line from “${line[0]}” quietly. Which word fits the tune?` }));
+const genVerses = () => genLineRoom(META.verse, VERSES, ({line, idx}) => ({ type:'mc', cls:'words',
+  prompt:'A word on this scroll has faded. <b>Which word is missing?</b>',
+  visual:`<div class="lyric scroll"><div class="src">📜 ${line[0]} (NIV)</div>${line[1]}<span class="blank"></span>${line[3]}</div>`,
+  options: wordBank(line[2], VERSES), clue:{word:line[2], idx}, hint:`You can look up ${line[0]} in a Bible. Which word makes the verse make sense?`, note:NIV_NOTICE }));
+
+const ROOMS = [
+  {icon:'📬', name:'Elf Mailroom', topic:'Standard, expanded & written form', gen:genForms,
+    story:'Letters to Santa are piling up! The sorting machine only works when numbers are written the right way. Crack all four locks to open the mail chute.'},
+  {icon:'🧱', name:'Block Builders', topic:'Place value models', gen:genBlocks,
+    story:'The toy machine runs on base-ten blocks. Read the blocks and build the numbers to power it up.'},
+  {icon:'🔎', name:'Digit Detective Office', topic:'Place names & values', gen:genDetective,
+    story:'Detective Elf left clues about digits all over the office. Name each place and find each value to open the filing cabinet.'},
+  {icon:'⚖️', name:'Sleigh Scale', topic:'Comparing & ordering numbers', gen:genCompare,
+    story:'Every sleigh must be weighed and loaded in order. Compare the numbers to balance the giant scale.'},
+  {icon:'🦌', name:'Reindeer Stables', topic:'Rounding numbers', gen:genRounding,
+    story:'The reindeer are giving their numbers, but the stable gate only takes rounded numbers. Round carefully to open it.'},
+  {icon:'📊', name:'Toy Count Tower', topic:'Pictographs & bar graphs', gen:genGraphs,
+    story:'The elves track every toy on graphs. Read the graphs to unlock the tower door. Watch the keys and scales!'},
+  {icon:'🍬', name:'Candy Cane Factory', topic:'Multiplication facts', gen:genFacts,
+    story:'The candy cane machine is jammed! Multiplication facts are the only thing that will get it running again.'},
+  {icon:'🔐', name:'Secret Code Room', topic:'Codes to break', gen:genCipher, kind:'word',
+    story:'The elves send secret messages so nobody spoils the surprises. Break each code. The <b>first letter</b> of every word you find is a clue letter. Unscramble the clue letters to get the password!'},
+  {icon:'🎶', name:'Carol Choir Loft', topic:'Christmas carols', gen:genCarols, kind:'word',
+    story:'The storm soaked the choir’s songbooks and some words washed away! Find each missing word. One <b>circled letter</b> in each word is a clue letter. Unscramble them to get the password!'},
+  {icon:'📜', name:'Nativity Scroll Room', topic:'Christmas Bible verses', gen:genVerses, kind:'word',
+    story:'Old scrolls tell the story of the first Christmas, but some words have faded. Find each missing word. One <b>circled letter</b> in each word is a clue letter. Unscramble them to get the password! <span class="muted">(Verses from the NIV.)</span>'},
+];
+const MATH = [0,1,2,3,4,5,6], WORDROOMS = [7,8,9];
+const active = () => [...MATH, ...WORDROOMS];
+const doneCount = () => active().filter(i => S.done.includes(i)).length;
+
+/* ============ sound ============ */
+let AC = null;
+function tones(freqs, dur=.13, type='triangle', vol=.18){
+  if (S.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    freqs.forEach((f,i) => {
+      if (!f) return;
+      const o = AC.createOscillator(), g = AC.createGain(), t = t0 + i*dur;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.015); g.gain.exponentialRampToValueAtTime(.0001, t+dur*.95);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur);
+    });
+  } catch(e){}
+}
+const sndGood = () => tones([784,1047],.12);
+const sndBad = () => tones([220,175],.16,'square',.06);
+const sndJingle = () => tones([659,659,659,0,659,659,659,0,659,784,523,587,659],.14);
+
+/* ============ timer & header ============ */
+const elapsed = () => S.finished != null ? S.finished : (S.start ? Math.floor((Date.now()-S.start)/1000) + S.penalty : 0);
+const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){
+  if (!S.start) return;
+  const e = elapsed(), chip = $('#timeChip');
+  chip.textContent = `⏱ ${mmss(e)}`;
+  $('#hintChip').textContent = `💡 ${S.hints} hint${S.hints===1?'':'s'}`;
+}
+setInterval(tick, 1000);
+function showHeader(on){
+  $('#topbar').hidden = !on;
+  $('#teamChip').textContent = '👥 ' + (S.team || 'Team');
+  $('#muteBtn').textContent = S.muted ? '🔇' : '🔊';
+  tick();
+}
+$('#muteBtn').onclick = () => { S.muted = !S.muted; save(); showHeader(true); };
+$('#mapBtn').onclick = () => S.finished != null ? renderWin() : renderMap();
+
+/* ============ screens ============ */
+const app = $('#app');
+function renderStart(){
+  showHeader(false);
+  const inProgress = S.start && S.finished == null;
+  app.innerHTML = `<div class="card ribbon hero">
+    <div class="big">🎅🔒🎄</div>
+    <h1>Escape from Santa's Workshop</h1>
+    <p>Oh no! A snowstorm tripped the workshop alarm and <b>every door locked tight</b>. Solve the math locks to collect secret code digits, and break codes, carols and verse puzzles to find secret passwords. Then open the <b>Sleigh Hangar</b> so Santa can fly on Christmas Eve!</p>
+    ${inProgress ? `<p class="muted">Team <b>${esc(S.team||'Team')}</b> has solved ${doneCount()} of ${active().length} rooms.</p>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn go" id="contBtn">▶ Continue the mission</button><button class="btn ghost" id="newBtn">Start a new game</button></div>` :
+    `<div class="setup">
+      <label>Team name<input type="text" id="teamIn" maxlength="30" placeholder="e.g., The Jolly Elves" value="${esc(S.team)}"></label>
+      <button class="btn red" id="goBtn" style="font-size:22px;margin-top:6px">🔑 Start the mission</button>
+    </div>`}
+    <details class="teach"><summary>For teachers</summary>
+      <ul>
+        <li><b>Grade 4 BC Math:</b> number concepts to 10000 (place value, forms, base-ten models, comparing, ordering, rounding), multiplication facts to 100, and one-to-one and many-to-one correspondence in pictographs and bar graphs.</li>
+        <li>7 math rooms × 5 locks. The 5th lock in each math room is a 🔥 <b>Challenge lock</b>: a multi-step Grade 4 problem (e.g., regrouped expanded form, building without thousand cubes, a digit-sum riddle, “how many digits fit the box?”, the greatest number that rounds to a target, a two-step graph or word problem).</li>
+        <li><b>Guessing is slowed down:</b> a wrong answer on a choice lock or ordering lock jams it for 8 seconds; 3 wrong typed answers in a row jam it for 10 seconds.</li>
+        <li>Rooms can be done in any order. Allow about 60–75 minutes for all 10 rooms.</li>
+        <li><b>No built-in time limit.</b> The timer counts up so teams can see how long they took. If you want a limit, use your own classroom timer.</li>
+        <li><b>Puzzle rooms:</b> a code-breaking room (number, shift, picture and multiplication-fact codes), a carol room (well-known public-domain carols) and a nativity verse room (NIV). Each gives a clue letter per lock; teams unscramble the letters into a password for the Sleigh Hangar.</li>
+        <li>Puzzles are randomly made each time, so teams next to each other get different numbers. The site never shows answers; wrong tries just shake the lock.</li>
+        <li>Each hint adds 30 seconds to the team’s time. Progress saves in the browser, so a team can close the tab and continue on the same device.</li>
+        <li style="font-size:14px">${NIV_NOTICE}</li>
+        <li>Students can write code digits and passwords on paper, too. The Code Notebook on the map also keeps them.</li>
+      </ul>
+    </details>
+  </div>`;
+  if (inProgress){
+    $('#contBtn').onclick = renderMap;
+    const nb = $('#newBtn'); nb.onclick = () => {
+      if (!nb.classList.contains('confirming')){ nb.classList.add('confirming'); nb.textContent = 'Tap again to erase progress'; return; }
+      S = fresh(); save(); renderStart();
+    };
+    return;
+  }
+  $('#goBtn').onclick = () => {
+    const keep = {fmt:S.fmt, muted:S.muted, extras:true};
+    S = Object.assign(fresh(), keep, {team: $('#teamIn').value.trim() || 'The Jolly Elves', start: Date.now()});
+    save(); sndJingle(); renderMap();
+  };
+}
+function notebookHTML(){
+  return `<div class="notebook"><h3>📒 Code Notebook</h3><div class="nb">${active().map(i=>{
+    const r = ROOMS[i], got = S.done.includes(i), w = r.kind === 'word';
+    return `<div class="slot ${got?'got':''} ${w?'wide':''}"><div class="i">${r.icon}</div><div class="d">${got?S.codes[i]:(w?'? ? ? ?':'?')}</div></div>`;
+  }).join('')}</div></div>`;
+}
+function doorHTML(i){
+  const r = ROOMS[i], d = S.done.includes(i), w = r.kind === 'word';
+  return `<button class="door ${d?'done':''} ${w?'puz':''}" data-r="${i}"><span class="num">${i+1}</span><span class="ic">${r.icon}</span><span class="nm">${r.name}</span><span class="tp">${r.topic}</span><span class="st">${d?`✅ Solved — ${w?'password':'code'} ${S.codes[i]}`:'🔒 Locked — tap to enter'}</span></button>`;
+}
+function renderMap(){
+  if (!S.start){ renderStart(); return; }
+  if (S.finished != null){ renderWin(); return; }
+  showHeader(true);
+  const tot = active().length, n = doneCount(), all = n === tot, ex = true;
+  app.innerHTML = `<div class="mapintro"><h2 style="color:#fff">🗺️ The Workshop</h2><span class="chip">${n} of ${tot} rooms unlocked</span></div>
+    ${ex?'<h3 class="grp">🔢 Math rooms <span>— each gives a code digit</span></h3>':''}
+    <div class="rooms">${MATH.map(doorHTML).join('')}</div>
+    ${ex?`<h3 class="grp">🧩 Puzzle rooms <span>— each gives a password</span></h3><div class="rooms">${WORDROOMS.map(doorHTML).join('')}</div>`:''}
+    <div class="rooms" style="margin-top:14px">
+      <button class="door hangar ${all?'':'locked'}" id="hangar" ${all?'':'aria-disabled="true"'}><span class="ic">🛷</span><span><span class="nm" style="font-size:24px">Sleigh Hangar</span><br><span class="tp">${all?'Every room is unlocked! Open the final lock.':`Unlock all ${tot} rooms to open the final lock.`}</span></span></button>
+    </div>${notebookHTML()}`;
+  $$('.door[data-r]').forEach(b => b.onclick = () => enterRoom(+b.dataset.r));
+  $('#hangar').onclick = () => { if (all) renderFinal(); else { const h=$('#hangar'); h.style.animation='none'; void h.offsetWidth; h.style.animation='shake .4s'; sndBad(); } };
+  window.scrollTo({top:0});
+}
+
+let cur = null;
+function enterRoom(i){
+  showHeader(true);
+  if (S.done.includes(i)){ roomComplete(i, true); return; }
+  cur = { room:i, step:0, puzzles: ROOMS[i].gen(), hinted:false, busy:false, clues:[] };
+  const r = ROOMS[i];
+  app.innerHTML = `<div class="card ribbon"><div class="roomhead"><span class="ic">${r.icon}</span><div><h2>${r.name}</h2><div class="tp">${r.topic}</div></div></div>
+    <div class="story">${r.story}</div>
+    <div class="lights" id="lights"></div>
+    ${r.kind==='word'?'<div class="cluebar" id="clues"></div>':''}
+    <div class="puzzle" id="puzzle"></div></div>`;
+  renderPuzzle();
+  window.scrollTo({top:0});
+}
+function drawLights(){
+  $('#lights').innerHTML = cur.puzzles.map((p,k)=>`<span class="bulb ${k<cur.step?'on':''} ${p.challenge?'star':''}"></span>`).join('') + `<span style="margin-left:6px">${cur.step} of ${cur.puzzles.length} locks open</span>`;
+  const c = $('#clues');
+  if (c){ const n = cur.puzzles.filter(p=>p.clue).length;
+    c.innerHTML = `<b>🔤 Clue letters:</b> <span class="wtiles">${Array.from({length:n},(_,k)=>`<span class="${cur.clues[k]?'got':''}">${cur.clues[k]||''}</span>`).join('')}</span>`; }
+}
+const tilesHTML = (w, idx) => `<span class="wtiles">${[...w.toUpperCase()].map((ch,i)=>`<span class="${i===idx?'circ':''}">${ch}</span>`).join('')}</span>`;
+function renderPuzzle(){
+  drawLights();
+  const pz = cur.puzzles[cur.step];
+  cur.hinted = false; cur.busy = false; cur.wrongs = 0;
+  const vis = pz.isMeta ? `<div class="metatiles">${cur.clues.map(c=>`<span>${c}</span>`).join('')}</div>` : pz.visual;
+  $('#puzzle').classList.toggle('chal', !!pz.challenge);
+  $('#puzzle').innerHTML = `<div class="pz-label">${pz.challenge?'🔥 Challenge lock — ':''}Lock ${cur.step+1} of ${cur.puzzles.length}</div>
+    <div class="prompt">${pz.prompt}</div>${vis?`<div class="visual">${vis}</div>`:''}
+    <div id="ans"></div><div class="feedback" id="fb" aria-live="polite"></div>
+    <div class="pz-foot"><button class="btn ghost" id="hintBtn">💡 Hint (+30 sec)</button><div class="hint" id="hintBox" hidden></div></div>${pz.note?`<div class="notice">${pz.note}</div>`:''}`;
+  TYPES[pz.type](pz, $('#ans'));
+  $('#hintBtn').onclick = () => {
+    if (!cur.hinted){ cur.hinted = true; S.penalty += 30; S.hints++; save(); tick(); }
+    $('#hintBox').hidden = false; $('#hintBox').innerHTML = '💡 ' + pz.hint; $('#hintBtn').hidden = true;
+  };
+}
+function feedback(msg, cls){ const f = $('#fb'); f.className = 'feedback ' + cls; f.textContent = msg; }
+const WRONG = ["The lock didn't budge. Try again!", "Hmm, that's not the code. Check your work!", "Not quite. The gears are still stuck!", "Nope! Take another look.", "The lock buzzes. Try once more!"];
+function wrong(){
+  feedback(pick(WRONG), 'bad'); sndBad();
+  const p = $('#puzzle'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+  const pz = cur.puzzles[cur.step];
+  cur.wrongs = (cur.wrongs || 0) + 1;
+  if (pz.type === 'mc' || pz.type === 'order') jam(8);
+  else if (cur.wrongs % 3 === 0) jam(10);
+}
+function jam(secs){ // the lock jams for a few seconds to stop guessing
+  const ans = $('#ans'), step = cur.step; if (!ans) return;
+  ans.classList.add('jammed');
+  let left = secs;
+  const show = () => feedback(`🔒 The lock jammed! Think it through. Try again in ${left}…`, 'bad');
+  show();
+  const iv = setInterval(() => {
+    left--;
+    if (!document.body.contains(ans) || cur.step !== step){ clearInterval(iv); return; }
+    if (left <= 0){ clearInterval(iv); ans.classList.remove('jammed'); feedback('The lock is ready. Try again!', 'warn'); const i = ans.querySelector('input'); if (i) i.focus({preventScroll:true}); }
+    else show();
+  }, 1000);
+}
+function solved(){
+  if (cur.busy) return; cur.busy = true;
+  const pz = cur.puzzles[cur.step]; let wait = 1000;
+  if (pz.clue){
+    const w = pz.clue.word.toUpperCase(); cur.clues.push(w[pz.clue.idx]); wait = 2400;
+    const f = $('#fb'); f.className = 'feedback good';
+    f.innerHTML = `Click! The lock opens! 🔓<div class="clueshow">${tilesHTML(w, pz.clue.idx)} → clue letter <b>${w[pz.clue.idx]}</b></div>`;
+  } else feedback('Click! The lock opens! 🔓', 'good');
+  sndGood();
+  $('#ans').style.pointerEvents = 'none';
+  cur.step++; drawLights();
+  setTimeout(() => { cur.step < cur.puzzles.length ? renderPuzzle() : roomComplete(cur.room, false); }, wait);
+}
+const TYPES = {
+  num(pz, el){
+    el.innerHTML = `<div class="numrow"><input class="num" id="numIn" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button class="btn go" id="numGo">🔑 Try the lock</button></div>`;
+    const inp = $('#numIn');
+    const go = () => { const v = parseNum(inp.value); if (v === null){ feedback('Type a number first.', 'warn'); return; } v === pz.answer ? solved() : (wrong(), inp.select()); };
+    $('#numGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+    setTimeout(() => inp.focus({preventScroll:true}), 50);
+  },
+  mc(pz, el){
+    el.innerHTML = `<div class="mcgrid ${pz.cls||''}">${pz.options.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (pz.options[+b.dataset.i].correct){ b.classList.add('right'); solved(); }
+      else { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); wrong(); }
+    });
+  },
+  order(pz, el){
+    let chosen = [];
+    const draw = () => {
+      el.innerHTML = `<div class="slots">${[0,1,2,3].map(i=>`<button class="slot ${chosen[i]!==undefined?'full':''}" data-s="${i}">${chosen[i]!==undefined?fmt(pz.items[chosen[i]]):''}</button>`).join('<span class="arrow">→</span>')}</div>
+        <div class="ends"><span>${pz.ends[0]}</span><span>${pz.ends[1]}</span></div>
+        <div class="tiles">${pz.items.map((v,i)=>`<button class="tile" data-i="${i}" ${chosen.includes(i)?'disabled':''}>${fmt(v)}</button>`).join('')}</div>
+        <div class="row" style="justify-content:center"><button class="btn ghost" id="clr">↺ Clear</button><button class="btn go" id="chk" ${chosen.length<4?'disabled':''}>🔑 Try the lock</button></div>`;
+      el.querySelectorAll('.tile').forEach(b => b.onclick = () => { chosen.push(+b.dataset.i); draw(); });
+      el.querySelectorAll('.slot').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (chosen[s]!==undefined){ chosen.splice(s,1); draw(); } });
+      $('#clr').onclick = () => { chosen = []; draw(); };
+      $('#chk').onclick = () => { const got = chosen.map(i=>pz.items[i]); got.every((v,i)=>v===pz.answer[i]) ? solved() : wrong(); };
+    };
+    draw();
+  },
+  build(pz, el){
+    const c = [0,0,0,0], names = ['Thousand cubes (1000)','Hundred flats (100)','Ten rods (10)','Ones (1)'];
+    el.innerHTML = `<div class="builder">${names.map((n,i)=>`<div class="brow"><span class="lab">${n}</span><span class="ctr"><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><span id="bc${i}">0</span><button data-i="${i}" data-d="1" aria-label="Add one">+</button></span></div>`).join('')}</div>
+      <div id="bprev"></div><div class="row" style="margin-top:14px"><button class="btn go" id="bGo">🔑 Try the lock</button></div>`;
+    const upd = () => { c.forEach((v,i)=>$('#bc'+i).textContent=v); $('#bprev').innerHTML = blocksHTML(c); };
+    el.querySelectorAll('.ctr button').forEach(b => b.onclick = () => { const i=+b.dataset.i; c[i] = Math.max(0, Math.min(20, c[i] + +b.dataset.d)); upd(); });
+    $('#bGo').onclick = () => {
+      const v = c[0]*1000+c[1]*100+c[2]*10+c[3];
+      if (pz.noThousands && c[0] > 0){ wrong(); feedback('No thousand cubes allowed! Trade them for something else.', 'bad'); return; }
+      v === pz.answer ? solved() : wrong();
+    };
+    upd();
+  },
+  facts(pz, el){
+    let k = 0;
+    const show = () => {
+      const [a,b] = pz.items[k];
+      el.innerHTML = `<div class="facts"><div class="canes" aria-label="${k} of ${pz.items.length} facts done">${pz.items.map((_,i)=>`<span class="${i<k?'':'off'}">🍬</span>`).join('')}</div>
+        <div class="fact"><span>${a} × ${b} =</span><input class="num" id="fIn" inputmode="numeric" autocomplete="off" aria-label="Answer for ${a} times ${b}"></div>
+        <button class="btn go" id="fGo">🔑 Check</button></div>`;
+      const inp = $('#fIn');
+      const go = () => {
+        const v = parseNum(inp.value); if (v === null){ feedback('Type a number first.', 'warn'); return; }
+        if (v === a*b){ k++; if (k === pz.items.length){ solved(); return; } tones([880],.08); feedback(`Sweet! ${pz.items.length-k} to go.`, 'good'); show(); }
+        else { wrong(); inp.select(); }
+      };
+      $('#fGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+      setTimeout(() => inp.focus({preventScroll:true}), 30);
+    };
+    show();
+  },
+  word(pz, el){
+    el.innerHTML = `<div class="numrow"><input class="num wordin" id="wIn" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="Answer"><button class="btn go" id="wGo">🔑 Try the lock</button></div>`;
+    const inp = $('#wIn');
+    const go = () => { const v = norm(inp.value); if (!v){ feedback('Type a word first.', 'warn'); return; } v === norm(pz.answer) ? solved() : (wrong(), inp.select()); };
+    $('#wGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+    setTimeout(() => inp.focus({preventScroll:true}), 50);
+  }
+};
+function roomComplete(i, revisit){
+  const r = ROOMS[i], w = r.kind === 'word';
+  if (!S.done.includes(i)){ if (w) S.codes[i] = cur.puzzles.meta; S.done.push(i); save(); }
+  const tot = active().length, all = doneCount() === tot;
+  if (!revisit) sndJingle();
+  app.innerHTML = `<div class="card ribbon tagwrap">
+    <div style="font-size:54px">${r.icon}</div>
+    <h2 style="margin:4px 0;font-size:30px">${revisit ? r.name + ' is already unlocked' : 'You unlocked the ' + r.name + '!'}</h2>
+    <p class="muted" style="font-weight:800">Behind the door, a gift tag hangs on the wall…</p>
+    <div class="tag ${revisit?'':'pop'}"><div class="lbl">${r.icon} ${w?'Secret password':'Code digit'}</div><div class="dig ${w?'wordtag':''}">${S.codes[i]}</div></div>
+    <p>Write this ${w?'password':'digit'} next to the ${r.icon} in your Code Notebook.</p>
+    ${all ? `<p style="font-weight:800;color:var(--green)">🎉 You have unlocked all ${tot} rooms! The Sleigh Hangar is open.</p>` : ''}
+    <div class="row" style="justify-content:center;margin-top:10px">
+      ${all ? '<button class="btn red" id="toHangar">🛷 Go to the Sleigh Hangar</button>' : ''}
+      <button class="btn ${all?'ghost':'go'}" id="toMap">🗺️ Back to the workshop map</button></div></div>`;
+  $('#toMap').onclick = renderMap;
+  if (all) $('#toHangar').onclick = renderFinal;
+  window.scrollTo({top:0});
+}
+function renderFinal(){
+  showHeader(true);
+  const ex = true;
+  app.innerHTML = `<div class="card ribbon" style="text-align:center">
+    <div style="font-size:60px">🛷</div><h2 style="font-size:32px;margin:4px 0">The Sleigh Hangar</h2>
+    <div class="story" style="text-align:left">${ex?'The hangar door has <b>two locks</b>. ':''}The digit lock has 7 dials. Each dial shows a room picture. Use your Code Notebook to match each picture to its code digit. <b>Careful: the pictures are not in room order!</b>${ex?' The password lock needs the secret password from each puzzle room.':''}</div>
+    <h3 class="lockh">🔢 Digit lock</h3>
+    <div class="lock" id="lock">${S.lockOrder.map((ri,k)=>`<div class="cell"><span class="i">${ROOMS[ri].icon}</span><input class="num" maxlength="1" inputmode="numeric" data-k="${k}" aria-label="Digit for ${ROOMS[ri].name}"></div>`).join('')}</div>
+    ${ex?`<h3 class="lockh">🔤 Password lock</h3><div class="wlock" id="wlock">${WORDROOMS.map(ri=>`<label><span>${ROOMS[ri].icon} ${ROOMS[ri].name}</span><input class="num wordin" data-r="${ri}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('')}</div>`:''}
+    <div class="feedback" id="fb" aria-live="polite"></div>
+    <div class="row" style="justify-content:center"><button class="btn red" id="openBtn" style="font-size:22px">🔓 Open the hangar</button></div>
+    </div>${notebookHTML()}`;
+  const ins = $$('#lock input'), wins = $$('#wlock input');
+  ins.forEach((inp,k) => {
+    inp.oninput = () => { inp.value = inp.value.replace(/\D/g,'').slice(-1); if (inp.value) (ins[k+1] || wins[0])?.focus(); };
+    inp.onkeydown = e => { if (e.key==='Backspace' && !inp.value && ins[k-1]) ins[k-1].focus(); if (e.key==='Enter') $('#openBtn').click(); };
+  });
+  wins.forEach(inp => inp.onkeydown = e => { if (e.key==='Enter') $('#openBtn').click(); });
+  const shake = id => { const l = $(id); if (!l) return; l.style.animation='none'; void l.offsetWidth; l.style.animation='shake .4s'; };
+  $('#openBtn').onclick = () => {
+    if ([...ins, ...wins].some(i=>!i.value.trim())){ feedback('Fill in every dial and password first.', 'bad'); sndBad(); return; }
+    const okD = ins.every((inp,k) => inp.value === String(S.codes[S.lockOrder[k]]));
+    const okW = wins.every(inp => norm(inp.value) === norm(S.codes[+inp.dataset.r]));
+    if (okD && okW){ S.finished = elapsed(); save(); renderWin(true); return; }
+    sndBad();
+    if (!okD){ shake('#lock'); }
+    if (!okW){ shake('#wlock'); }
+    feedback(!okD && !okW ? 'Both locks buzz! Check your Code Notebook.' : !okD ? 'The digit lock buzzes! Match each picture to its digit.' : 'The password lock buzzes! Check the spelling of each password.', 'bad');
+  };
+  ins[0].focus({preventScroll:true});
+  window.scrollTo({top:0});
+}
+function renderWin(celebrate){
+  showHeader(true);
+  const t = S.finished, date = new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});
+  app.innerHTML = `<div class="card ribbon win">
+    <div style="font-size:64px">🎅🛷✨</div>
+    <h1>Christmas is saved!</h1>
+    <p style="font-size:20px">The hangar doors swing open and Santa’s sleigh glides into the snowy sky. <b>Great work, ${esc(S.team)}!</b></p>
+    <div class="stats"><div class="stat">Time<b>${mmss(t)}</b></div><div class="stat">Hints used<b>${S.hints}</b></div><div class="stat">Rooms<b>${active().length} / ${active().length}</b></div></div>
+    <div id="cert">
+      <div style="font-size:42px">🎄⭐🎄</div>
+      <div class="muted" style="font-weight:800;letter-spacing:2px;text-transform:uppercase">Certificate of Escape</div>
+      <h2>Master Elf Mathematicians</h2>
+      <div>This certifies that</div>
+      <div class="team">${esc(S.team)}</div>
+      <div style="line-height:1.6">escaped from Santa’s Workshop by solving place value, rounding,<br>graphing and multiplication locks${true?', breaking codes and<br>finding carol and scripture passwords,':''} in <b>${mmss(t)}</b>.</div>
+      <div class="muted" style="margin-top:14px">${date}</div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" id="printBtn">🖨️ Print certificate</button><button class="btn ghost" id="againBtn">Play again</button></div>
+  </div>`;
+  $('#printBtn').onclick = () => window.print();
+  const ab = $('#againBtn');
+  ab.onclick = () => {
+    if (!ab.classList.contains('confirming')){ ab.classList.add('confirming'); ab.textContent = 'Tap again to start over'; return; }
+    const keep = {fmt:S.fmt, muted:S.muted, team:S.team, extras:true}; S = Object.assign(fresh(), keep); save(); renderStart();
+  };
+  if (celebrate){ sndJingle(); confetti(); }
+  window.scrollTo({top:0});
+}
+
+/* ============ snow & confetti ============ */
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function snow(){
+  const c = $('#snow'), x = c.getContext('2d'); let W, H, flakes;
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  flakes = Array.from({length:90}, () => ({x:Math.random()*W, y:Math.random()*H, r:1+Math.random()*3, s:.3+Math.random()*1, w:Math.random()*6}));
+  const draw = () => {
+    x.clearRect(0,0,W,H); x.fillStyle = 'rgba(255,255,255,.85)';
+    flakes.forEach(f => { x.beginPath(); x.arc(f.x + Math.sin(f.w)*8, f.y, f.r, 0, 7); x.fill();
+      if (!reduce){ f.y += f.s; f.w += .01; if (f.y > H+5){ f.y = -5; f.x = Math.random()*W; } } });
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+})();
+function confetti(){
+  if (reduce) return;
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#c8323c','#1e7a4c','#f2b632','#3d7cc9','#fff'];
+  const ps = Array.from({length:180}, () => ({x:Math.random()*c.width, y:-20-Math.random()*c.height*.5, vx:-2+Math.random()*4, vy:2+Math.random()*4, r:Math.random()*6, a:Math.random()*6, col:pick(cols)}));
+  const end = Date.now() + 4500;
+  (function f(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle = p.col; x.fillRect(-4,-2,8+p.r,5); x.restore(); });
+    if (Date.now() < end) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ============ go ============ */
+if (S.finished != null) renderWin(false); else if (S.start) renderMap(); else renderStart();
+</script>
+</body>
+</html>
